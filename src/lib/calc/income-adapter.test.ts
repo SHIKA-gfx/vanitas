@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { getIncomeSources, listEvents } from '$lib/data';
+import { addDays } from '$lib/game-date';
 import { calculateIncome, presetIncluded, type IncomeInput } from './income-adapter';
+import { spreadEvenly } from './levelup';
+
+/** 이벤트 하나의 청휘석 — 실측으로 바뀌는 값이라 데이터에서 읽는다 */
+const EVENT_GEMS = getIncomeSources().sources.find((s) => s.id === 'event')!.amount!;
 
 const base: IncomeInput = {
 	today: '2026-09-26',
@@ -68,9 +74,9 @@ describe('일정표 수급 — 총력전 #86 (09-22 ~ 09-29)', () => {
 
 describe('이벤트 — 백에서 피어난 한 송이 (09-29 ~ 10-13, 14일, 추정)', () => {
 	it('기간에 고르게 나눠, 계산 기간에 들어온 이틀치만', () => {
-		// 1,600 / 14일 → 첫날 114, 둘째 날 114
+		// 이벤트 총량 / 14일 → 첫날(09-29)과 둘째 날(09-30)
 		const r = run({ included: ['event'] });
-		expect(r.income).toBe(228);
+		expect(r.income).toBe(spreadEvenly(EVENT_GEMS, 14, 1) + spreadEvenly(EVENT_GEMS, 14, 2));
 		expect(r.estimated).toBe(true);
 	});
 
@@ -78,16 +84,17 @@ describe('이벤트 — 백에서 피어난 한 송이 (09-29 ~ 10-13, 14일, �
 		// 10-12까지 = 이 이벤트 14일 전부. 10-13은 다음 이벤트(람과천청) 첫날이라 뺀다
 		const full = run({ included: ['event'], endDate: '2026-10-12' });
 		const half = run({ included: ['event'], endDate: '2026-10-12', participation: 'half' });
-		expect(full.income).toBe(1600);
-		expect(half.income).toBe(800);
+		expect(full.income).toBe(EVENT_GEMS);
+		expect(half.income).toBe(EVENT_GEMS / 2);
 	});
 
 	it('이벤트 목록이 끝난 뒤까지 계산하면 알려준다', () => {
-		const r = run({ included: ['event'], endDate: '2027-03-01' });
-		expect(r.eventsCoveredUntil).toBe('2027-01-19');
-		expect(
-			run({ included: ['daily-mission'], endDate: '2027-03-01' }).eventsCoveredUntil
-		).toBeNull();
+		const lastEnd = listEvents().at(-1)!.end;
+		const endDate = addDays(lastEnd, 30);
+		expect(run({ included: ['event'], endDate }).eventsCoveredUntil).toBe(lastEnd);
+		expect(run({ included: ['daily-mission'], endDate }).eventsCoveredUntil).toBeNull();
+		// 목록 안에서 끝나면 알리지 않는다
+		expect(run({ included: ['event'], endDate: lastEnd }).eventsCoveredUntil).toBeNull();
 	});
 });
 
