@@ -86,6 +86,30 @@ function outcomeOf(q: PlannerQuery, i: number) {
 	return r.result.outcomes[i];
 }
 
+/** 첫 목표의 부족 청휘석 (확보면 0) */
+function shortfallOf(q: PlannerQuery): number {
+	const o = outcomeOf(q, 0);
+	return o.kind === 'short' ? o.shortfallGems : 0;
+}
+
+/**
+ * 첫 목표가 꼭 n개 모자라게 하는 보유 청휘석 (2026-11-30).
+ * 이벤트 수급량·레이드 일정이 관리자 페이지에서 바뀌어도 시나리오가 그대로 서게, 숫자를 박지 않고 데이터로 정한다.
+ * 보유 0에서의 부족분 − n. 보유 청휘석은 부족분을 1:1로 줄인다
+ */
+function gemsShortBy(n: number, targets: PlannerQuery['targets'], income: PlannerIncomeInput) {
+	const atZero = shortfallOf(query({ gems: 0, targets, income }));
+	if (atZero <= n) throw new Error(`보유 0에서도 ${atZero}개만 모자라 시나리오를 만들 수 없다`);
+	return atZero - n;
+}
+
+/** 첫 목표가 꼭 n개 모자라게 하는 남겨 둘 청휘석 — 남겨 둘 청휘석은 부족분을 1:1로 늘린다 */
+function reserveShortBy(n: number, targets: PlannerQuery['targets'], income: PlannerIncomeInput) {
+	const BIG = 100_000;
+	const surplus = BIG - shortfallOf(query({ gems: 0, reserveGems: BIG, targets, income }));
+	return surplus + n;
+}
+
 describe('fillShortfall — 언제 계산하나', () => {
 	it('확보·불가 목표에는 메우는 방법이 없다', () => {
 		expect(fillShortfall(query({ gems: 99999, targets: [FES] }), 0)).toBeNull();
@@ -152,8 +176,11 @@ describe('fillShortfall — 무료 방법', () => {
 
 describe('fillShortfall — 한 단계 위', () => {
 	it('전술대회는 지금 일일 보상보다 많은 첫 순위 금액으로 올린다 (20 → 25개, 101~200위)', () => {
-		// 다른 무료 방법은 다 쓴 상태라 전술대회만 남는다. 113개 부족 — 5개 × 29일이면 메워진다
-		const q = query({ gems: 9900, targets: [FES], income: { ...MAXED, tacticalDaily: 20 } });
+		// 다른 무료 방법은 다 쓴 상태라 전술대회만 남는다. 113개 부족 — 5개 × 29일이면 메워진다.
+		// 부족분이 수급 데이터(이벤트·레이드 일정)를 따라 바뀌지 않게, 보유 청휘석을 부족분에서 거꾸로 정한다
+		const income = { ...MAXED, tacticalDaily: 20 };
+		const q = query({ gems: gemsShortBy(113, [FES], income), targets: [FES], income });
+		expect(outcomeOf(q, 0)).toMatchObject({ kind: 'short', shortfallGems: 113 });
 		const fill = fillShortfall(q, 0)!;
 		expect(fill.securedAt).toBe(0);
 		expect(fill.steps[0]).toMatchObject({
@@ -190,9 +217,10 @@ describe('fillShortfall — 과금과 한계', () => {
 	});
 
 	it('정액 상품으로 확보되면, 확보되는 가장 적은 구매 횟수로 줄인다', () => {
-		// 무료는 다 받고 있고, 남겨 둘 청휘석 때문에 978개 모자라다.
-		// 그 픽업(12/22~12/28 뽑기, 64일째)까지 받으려면 30일 상품 3회지만 1회(1,592개)로 확보된다
-		const base = query({ gems: 0, reserveGems: 3000, targets: [NATSUZORA], income: MAXED });
+		// 무료는 다 받고 있고, 남겨 둘 청휘석 때문에 978개 모자라다 (남겨 둘 청휘석을 부족분에서 거꾸로 정한다).
+		// 그 픽업(12월 말, 60일 넘게 뒤)까지 받으려면 30일 상품 3회지만 1회(1,592개)로 확보된다
+		const reserveGems = reserveShortBy(978, [NATSUZORA], MAXED);
+		const base = query({ gems: 0, reserveGems, targets: [NATSUZORA], income: MAXED });
 		expect(outcomeOf(base, 0)).toMatchObject({ kind: 'short', shortfallGems: 978 });
 		const fill = fillShortfall(base, 0)!;
 		expect(fill.securedAt).toBe(0);

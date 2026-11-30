@@ -220,12 +220,15 @@ describe('목표 종류 (v0.3, docs/007 10장)', () => {
 		});
 	});
 
-	it('확정만 고를 수 있는 목표에 다른 종류가 오면 확정으로 계산한다', () => {
-		const multi = choices.find((c) => c.goalLock === 'multi_pickup');
-		if (!multi) return; // 지금 미래시에 그런 배너가 없으면 볼 것이 없다
-		const o = firstOutcome(query({ gems: 99999, targets: [targetOf(multi, { kind: 'half' })] }));
-		expect(o).toMatchObject({ kind: 'secured', goal: 'pity' });
-	});
+	// 지금 미래시에 픽업 학생이 여럿인 배너가 없으면 볼 것이 없다 (2026-11-30부터 없음)
+	it.runIf(choices.some((c) => c.goalLock === 'multi_pickup'))(
+		'확정만 고를 수 있는 목표에 다른 종류가 오면 확정으로 계산한다',
+		() => {
+			const multi = choices.find((c) => c.goalLock === 'multi_pickup')!;
+			const o = firstOutcome(query({ gems: 99999, targets: [targetOf(multi, { kind: 'half' })] }));
+			expect(o).toMatchObject({ kind: 'secured', goal: 'pity' });
+		}
+	);
 
 	it('틀린 연 수(0, 소수)는 확정으로 계산한다 — 저장·공유된 값이 낡아도 멈추지 않는다', () => {
 		const single = choices.find((c) => c.goalLock === null)!;
