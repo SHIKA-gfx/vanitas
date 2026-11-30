@@ -5,8 +5,24 @@
     "description": "한국 서버 콘텐츠 일정. 청휘석 수급 계산기의 레이드·이벤트 수급 시점과, 이후 플래너의 픽업 일정이 쓴다.",
     "server": "ko",
     "verifiedAt": "2026-09-26",
-    "recruitsVerifiedAt": "2026-11-14",
-    "sources": ["26", "27", "28", "29", "31", "32", "34", "36", "37", "38", "39"],
+    "recruitsVerifiedAt": "2026-11-30",
+    "sources": [
+      "26",
+      "27",
+      "28",
+      "29",
+      "31",
+      "32",
+      "34",
+      "36",
+      "37",
+      "38",
+      "39",
+      "44",
+      "45",
+      "46",
+      "47"
+    ],
     "notes": [
       "start / end는 게임 날짜(YYYY-MM-DD). end는 종료일로, 시즌 길이 = end - start (일).",
       "status: announced = 공지·진행된 일정, estimated = 일본 서버 기준 추정(몰루로그 미래시·이벤트 목록).",
@@ -18,7 +34,10 @@
       "recruits의 end는 몰루로그가 모집 기간을 밝히지 않은 경우 시작일 + 7일로 둔다 — 한섭 픽업은 미래시 단축으로 1주 운영 (출처 32). 플래너 판정에는 시작일이 중요하다.",
       "출처가 하나뿐인 추정 행은 validate.py가 경고한다. 두 출처의 날짜가 다르면 note에 적는다.",
       "2026-11-10: 11/10 특별 픽업 공지(34)와 생방송(39)으로 11월 기간을 바로잡았다 — 몰루로그(31)보다 1주 일렀다. 12월 이후 추정 기간·이벤트도 같은 폭(1주)만큼 앞당겼다. 소야곡 상설화는 스택 전환 전에 끝나 recruits에서 뺐다.",
-      "previousIds: 날짜가 바뀌어 id가 바뀐 기간의 예전 id. 저장된 목표·공유 링크를 새 id로 이어 준다 (src/lib/data/index.ts resolveRecruitId)."
+      "previousIds: 날짜가 바뀌어 id가 바뀐 기간의 예전 id. 저장된 목표·공유 링크를 새 id로 이어 준다 (src/lib/data/index.ts resolveRecruitId).",
+      "2026-11-30: 몰루로그(31)가 기간마다 모집 기간을 밝혀, recruits end를 그 값으로 바꿨다 — 신규 학생이 있는 이벤트·일부 복각은 2주, 상설화·짧은 복각은 1주. 진행 중인 팬데믹 해저드(11/24~)도 2주(12/08까지)로 보인다. 위의 '시작일 + 7일' 규칙은 몰루로그에 모집 기간이 없을 때만 쓴다. 날짜는 이제 몰루로그와 같다(11/10의 1주 차이가 사라짐)",
+      "2026-11-30: 픽업 학생이 둘 이상이던 배너 두 개(2027-02-09 레이싱, 2027-02-23 예술)를 일본 공지(45·46)대로 학생마다 배너 하나로 나눴다. 레이싱 두 명은 한정. 이제 여러 학생 배너는 없다",
+      "2026-11-30: 레이드 추정 날짜를 몰루로그 총력전·대결전 정보(44)로 맞추고 2027-03까지 더했다 (총력전 #88~#91, 대결전 #36~#39). 이벤트는 개최·복각만 더한다(상설화는 지금까지처럼 넣지 않는다)"
     ]
   },
   "cadence": {
@@ -110,16 +129,32 @@
       "kind": "totalAssault",
       "season": 88,
       "name": "예로니무스",
-      "start": "2026-11-24",
-      "end": "2026-12-01",
+      "start": "2026-11-17",
+      "end": "2026-11-24",
       "status": "estimated"
     },
     {
       "kind": "totalAssault",
-      "season": 92,
+      "season": 89,
       "name": "페로로지라",
-      "start": "2026-12-22",
-      "end": "2026-12-29",
+      "start": "2026-12-15",
+      "end": "2026-12-22",
+      "status": "estimated"
+    },
+    {
+      "kind": "totalAssault",
+      "season": 90,
+      "name": "드럼통 게",
+      "start": "2027-01-12",
+      "end": "2027-01-19",
+      "status": "estimated"
+    },
+    {
+      "kind": "totalAssault",
+      "season": 91,
+      "name": "악몽 열차",
+      "start": "2027-02-16",
+      "end": "2027-02-23",
       "status": "estimated"
     },
     {
@@ -214,16 +249,32 @@
       "kind": "grandAssault",
       "season": 36,
       "name": "비나",
-      "start": "2026-12-08",
-      "end": "2026-12-15",
+      "start": "2026-12-01",
+      "end": "2026-12-08",
       "status": "estimated"
     },
     {
       "kind": "grandAssault",
       "season": 37,
       "name": "시로 & 쿠로",
-      "start": "2027-01-05",
-      "end": "2027-01-12",
+      "start": "2026-12-29",
+      "end": "2027-01-05",
+      "status": "estimated"
+    },
+    {
+      "kind": "grandAssault",
+      "season": 38,
+      "name": "게부라",
+      "start": "2027-01-26",
+      "end": "2027-02-02",
+      "status": "estimated"
+    },
+    {
+      "kind": "grandAssault",
+      "season": 39,
+      "name": "고즈",
+      "start": "2027-03-02",
+      "end": "2027-03-09",
       "status": "estimated"
     }
   ],
@@ -388,6 +439,34 @@
       "start": "2027-01-05",
       "end": "2027-01-19",
       "status": "estimated"
+    },
+    {
+      "name": "우리는 오컬트 연구회!",
+      "kind": "rerun",
+      "start": "2027-01-19",
+      "end": "2027-02-02",
+      "status": "estimated"
+    },
+    {
+      "name": "Start Your Engines!",
+      "kind": "new",
+      "start": "2027-02-09",
+      "end": "2027-02-23",
+      "status": "estimated"
+    },
+    {
+      "name": "누구를 위한 예술인가",
+      "kind": "rerun",
+      "start": "2027-02-23",
+      "end": "2027-03-09",
+      "status": "estimated"
+    },
+    {
+      "name": "춤추는 예술",
+      "kind": "new",
+      "start": "2027-03-09",
+      "end": "2027-03-23",
+      "status": "estimated"
     }
   ],
   "recruits": [
@@ -432,7 +511,7 @@
     {
       "id": "2026-11-24-pandemic-hazard-rerun",
       "start": "2026-11-24",
-      "end": "2026-12-01",
+      "end": "2026-12-08",
       "status": "estimated",
       "event": "팬데믹 해저드",
       "previousIds": ["2026-12-01-pandemic-hazard-rerun"],
@@ -443,12 +522,12 @@
         { "type": "pickup_normal", "students": ["niya"] }
       ],
       "sources": ["31"],
-      "note": "몰루로그(31) 날짜에서 1주 앞당긴 추정 — 11월 3기간이 몰루로그보다 1주 일렀으므로 (2026-11-10)."
+      "note": "한국 서버에서 진행 중 (몰루로그 31). 모집 기간 11/24~12/08(2주) — 공식 공지 주소를 찾으면 announced로. 11/10에 몰루로그 날짜에서 1주 앞당겼고, 지금은 몰루로그도 같은 날짜다."
     },
     {
       "id": "2026-12-08-dive-into-ocean",
       "start": "2026-12-08",
-      "end": "2026-12-15",
+      "end": "2026-12-22",
       "status": "estimated",
       "event": "DIVE into OCEAN!",
       "previousIds": ["2026-12-15-dive-into-ocean"],
@@ -457,12 +536,12 @@
         { "type": "pickup_normal", "students": ["kotone"] }
       ],
       "sources": ["31"],
-      "note": "몰루로그(31) 날짜에서 1주 앞당긴 추정 — 11월 3기간이 몰루로그보다 1주 일렀으므로 (2026-11-10)."
+      "note": "신규 이벤트, 모집 2주. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
     },
     {
       "id": "2026-12-22-natsuzora-rerun",
       "start": "2026-12-22",
-      "end": "2026-12-29",
+      "end": "2027-01-05",
       "status": "estimated",
       "event": "여름 하늘의 프로미스",
       "previousIds": ["2026-12-29-natsuzora-rerun"],
@@ -474,12 +553,12 @@
         { "type": "pickup_normal", "students": ["fubuki_swimsuit"] }
       ],
       "sources": ["31"],
-      "note": "복각 이벤트지만 카스미(수영복)는 신규. 몰루로그(31) 날짜에서 1주 앞당긴 추정 — 11월 3기간이 몰루로그보다 1주 일렀으므로 (2026-11-10)."
+      "note": "복각 이벤트지만 카스미(수영복)는 신규. 이치카(수영복)는 이벤트 보상이라 픽업에 없다. 모집 2주. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
     },
     {
       "id": "2027-01-05-its-our-engine",
       "start": "2027-01-05",
-      "end": "2027-01-12",
+      "end": "2027-01-19",
       "status": "estimated",
       "event": "It's our Engine!",
       "previousIds": ["2027-01-12-its-our-engine"],
@@ -488,12 +567,12 @@
         { "type": "pickup_normal", "students": ["erina"] }
       ],
       "sources": ["31"],
-      "note": "몰루로그(31) 날짜에서 1주 앞당긴 추정 — 11월 3기간이 몰루로그보다 1주 일렀으므로 (2026-11-10)."
+      "note": "신규 이벤트, 모집 2주. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
     },
     {
       "id": "2027-01-19-occult-club-rerun",
       "start": "2027-01-19",
-      "end": "2027-01-26",
+      "end": "2027-02-02",
       "status": "estimated",
       "event": "우리는 오컬트 연구회! (복각)",
       "previousIds": ["2027-01-26-occult-club-rerun"],
@@ -505,7 +584,7 @@
         { "type": "pickup_normal", "students": ["saki_swimsuit"] }
       ],
       "sources": ["31"],
-      "note": "복각 이벤트지만 츠무기는 신규. 몰루로그(31) 날짜에서 1주 앞당긴 추정 — 11월 3기간이 몰루로그보다 1주 일렀으므로 (2026-11-10)."
+      "note": "복각 이벤트지만 츠무기는 신규. 모집 2주. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
     },
     {
       "id": "2027-02-02-gekkamusai-permanent",
@@ -521,7 +600,7 @@
         { "type": "pickup_normal", "students": ["noa"] }
       ],
       "sources": ["31"],
-      "note": "이벤트 상설화와 함께 복각 픽업. 몰루로그(31) 날짜에서 1주 앞당긴 추정 — 11월 3기간이 몰루로그보다 1주 일렀으므로 (2026-11-10)."
+      "note": "이벤트 상설화와 함께 복각 픽업, 모집 1주. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
     },
     {
       "id": "2027-02-09-start-your-engines",
@@ -529,8 +608,12 @@
       "end": "2027-02-23",
       "status": "estimated",
       "event": "Start Your Engines! ~183호여 영원하라!~",
-      "banners": [{ "type": "pickup_normal", "students": ["hifumi_racing", "azusa_racing"] }],
-      "sources": ["40"]
+      "banners": [
+        { "type": "pickup_limited", "students": ["hifumi_racing"] },
+        { "type": "pickup_limited", "students": ["azusa_racing"] }
+      ],
+      "sources": ["40"],
+      "note": "신규 한정 두 명은 일본처럼 배너가 따로다 (일본 공지 기사 46: 이름이 다른 한정 픽업 둘). 라나는 이벤트 보상이라 픽업에 없다. 모집 2주. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
     },
     {
       "id": "2027-02-23-art-for-someone",
@@ -538,8 +621,40 @@
       "end": "2027-03-02",
       "status": "estimated",
       "event": "누구를 위한 예술인가 ~위작과 미학의 행방~(복각)",
-      "banners": [{ "type": "pickup_normal", "students": ["miyo", "fuyu", "ritsu"] }],
-      "sources": ["41"]
+      "banners": [
+        { "type": "pickup_normal", "students": ["miyo"] },
+        { "type": "pickup_normal", "students": ["fuyu"] },
+        { "type": "pickup_normal", "students": ["ritsu"] }
+      ],
+      "sources": ["41"],
+      "note": "복각 픽업 셋 (일본 복각 공지 기사 45: 이름이 다른 픽업 셋, 다음 픽업에도 모집 대상). 모집은 이벤트(~03/09)보다 1주 먼저 끝난다. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
+    },
+    {
+      "id": "2027-03-02-gojinraigou-permanent",
+      "start": "2027-03-02",
+      "end": "2027-03-09",
+      "status": "estimated",
+      "event": "오욕내강 (상설화)",
+      "banners": [
+        { "type": "pickup_normal", "students": ["kisaki"] },
+        { "type": "pickup_normal", "students": ["reijo"] },
+        { "type": "pickup_normal", "students": ["shiroko_swimsuit"] }
+      ],
+      "sources": ["31"],
+      "note": "이벤트 상설화와 함께 복각 픽업 셋, 모집 1주 (일본 공지 기사 47: 다음 픽업에도 모집 대상). 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
+    },
+    {
+      "id": "2027-03-09-art-on-strings",
+      "start": "2027-03-09",
+      "end": "2027-03-23",
+      "status": "estimated",
+      "event": "춤추는 예술 ~상아탑과 불청객~",
+      "banners": [
+        { "type": "pickup_normal", "students": ["manami"] },
+        { "type": "pickup_normal", "students": ["urara"] }
+      ],
+      "sources": ["31"],
+      "note": "신규 이벤트, 신규 두 명(한정 표시 없음), 모집 2주. 날짜와 모집 기간은 몰루로그(31, 2026-11-30 확인)."
     }
   ]
 }
