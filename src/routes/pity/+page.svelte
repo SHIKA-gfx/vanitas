@@ -188,6 +188,9 @@
 			bannerName={nameOf(banner)}
 			stackName={stackType?.name}
 			halfPickupChance={formatRate(chargeSystem.softPity.pickupChance)}
+			halfPassedAt={stackType && currentValue >= chargeSystem.softPity.count
+				? chargeSystem.softPity.count
+				: undefined}
 		>
 			{#snippet actions()}<ShareButton url={saved.shareUrl} />{/snippet}
 		</PityResult>

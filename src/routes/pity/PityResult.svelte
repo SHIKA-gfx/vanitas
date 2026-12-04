@@ -7,6 +7,8 @@
 	  반천장은 확률이 크게 뛰는 지점이라는 보조 문장으로 내린다
 	- 부족할 때는 쌓은 스택이 다음 모집으로 넘어간다는 것을 함께 알린다 (포인트 방식은 이월 없음)
 	- 마일리지 티켓을 받는다는 미확인 가정에 기댄 결과는 문장으로 밝힌다
+	- 스택이 반천장 이상이면 반천장 연차(50%)를 이미 지난 것이라 확률이 크게 오르지 않는다 → 까닭을 한 줄로 (2026-12-04).
+	  스택 99는 다음 1연이 반천장이라 73.8%, 100은 48.0% (청휘석 10,000·통상 픽업) — 계산은 맞지만 화면만 보면 거꾸로 보였다
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -25,11 +27,20 @@
 		stackName?: string;
 		/** 반천장의 픽업 확률, 표시용 문자열 (50%) */
 		halfPickupChance?: string;
+		/** 지금 스택이 반천장 이상일 때 그 반천장 연차 (100). 아니면 없음 */
+		halfPassedAt?: number;
 		/** 카드 아래쪽 동작 (공유 링크 복사 등) */
 		actions?: Snippet;
 	}
 
-	let { result, bannerName, stackName, halfPickupChance = '', actions }: Props = $props();
+	let {
+		result,
+		bannerName,
+		stackName,
+		halfPickupChance = '',
+		halfPassedAt,
+		actions
+	}: Props = $props();
 
 	const failMessages: Record<GachaFailure, () => string> = {
 		no_pity: m.pity_fail_no_pity,
@@ -68,6 +79,15 @@
 		<p class="text-lg font-bold text-ink">{failMessages[result.reason]()}</p>
 	{:else}
 		{@const v = result.evaluation.verdict}
+		<!-- 스택이 반천장 이상: 확률이 크게 오르지 않는 까닭 (2026-12-04) -->
+		{@const halfPassedNote =
+			halfPassedAt === undefined
+				? null
+				: m.pity_half_passed({
+						count: formatInt(halfPassedAt),
+						chance: halfPickupChance,
+						rate: formatRate(result.ratePercent / 100)
+					})}
 
 		<!-- 판정 배지: 의미 색 + 글자 (색만으로 구분하지 않는다, 디자인 문서 2-4) -->
 		{#if v.kind === 'exchange_now'}
@@ -95,6 +115,9 @@
 					<p class="self-center text-sm text-navy">{m.pity_metric_leftover_none()}</p>
 				{/if}
 			</div>
+			{#if halfPassedNote}
+				<p class="mt-3 text-sm leading-relaxed text-ink">{halfPassedNote}</p>
+			{/if}
 		{:else}
 			<!-- short / half_reachable: 헤드라인은 천장까지 부족분 -->
 			<p
@@ -124,6 +147,8 @@
 				<p class="mt-3 text-sm leading-relaxed text-ink">
 					{m.pity_half_short({ gems: formatInt(v.halfShortfallGems) })}
 				</p>
+			{:else if halfPassedNote}
+				<p class="mt-3 text-sm leading-relaxed text-ink">{halfPassedNote}</p>
 			{/if}
 			{#if v.chargeIfMissed !== undefined && v.chargeIfMissed > 0 && stackName}
 				<p class="mt-1 text-sm leading-relaxed text-navy">
