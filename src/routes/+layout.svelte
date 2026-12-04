@@ -9,6 +9,7 @@
 	import { installTapBurst } from '$lib/actions/tap-burst';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { sections } from '$lib/nav';
+	import { PRESENT_PATH } from '$lib/present';
 	import { locales, localizeHref } from '$lib/paraglide/runtime';
 	import './layout.css';
 	import AppNav from '$lib/components/AppNav.svelte';
@@ -31,9 +32,13 @@
 
 	// 모바일·태블릿에는 하단 탭바에 홈이 없다 → 홈이 아닌 화면의 오른쪽 위에 로고를 두어 홈으로 (2026-10-01)
 	const isHome = $derived(page.route.id === '/');
-	// 한 줄 푸터: 홈은 자기 배치 안에서 따로 그리고, 정보·개인정보 처리방침 페이지는 자기 자신을 가리키므로 뺀다
+	// 한 줄 푸터: 홈은 자기 배치 안에서 따로 그리고, 정보·개인정보 처리방침 페이지는 자기 자신을 가리키므로 뺀다.
+	// 발표 화면은 화면 높이를 다 쓴다 — 아래로 스크롤되지 않게 뺀다 (2026-12-04)
 	const showFooter = $derived(
-		!isHome && page.route.id !== '/about' && page.route.id !== '/privacy'
+		!isHome &&
+			page.route.id !== '/about' &&
+			page.route.id !== '/privacy' &&
+			page.route.id !== PRESENT_PATH
 	);
 	const homeHref = $derived(resolve(localizeHref('/') as Pathname));
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { planFromData } from '$lib/calc/planner-adapter';
 import { getGameConfig, getIncomeSources, listRecruits } from '$lib/data';
 import { incomeDefaults, toIncomeInput } from '$lib/state/income-settings';
-import { DEMO_SHORT_MIN, DEMO_TARGETS, demoGems, demoLinks, presentFacts } from './facts';
+import { DEMO_SHORT_MIN, DEMO_TARGETS, demoGems, presentFacts } from './facts';
 
 // 발표 화면의 숫자는 데이터에서 읽는다 — 값을 박지 않고 데이터와 맞는지만 본다
 const TODAY = '2026-12-07';
@@ -38,13 +38,7 @@ describe('presentFacts', () => {
 	});
 });
 
-describe('시연 링크', () => {
-	it('플래너 링크는 보유 청휘석(g)과 목표(tg, 우선순위 순)를 싣는다', () => {
-		const params = new URLSearchParams(demoLinks(47000).plannerClustered.query);
-		expect(params.get('g')).toBe('47000');
-		expect(params.get('tg')!.split(',')).toEqual([...DEMO_TARGETS.clustered]);
-	});
-
+describe('시연 목표', () => {
 	it('시연 목표 키는 "기간 id~학생 id" 모양', () => {
 		for (const key of [...DEMO_TARGETS.spread, ...DEMO_TARGETS.clustered]) {
 			expect(key).toMatch(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+~[a-z][a-z0-9_]*$/);

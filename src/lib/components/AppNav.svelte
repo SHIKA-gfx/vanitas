@@ -8,12 +8,18 @@
 	띄운 판 (2026-10-23, 디자인 문서 5-19): 목록과 탭바는 화면 가장자리에서 떨어진 e1 판이다.
 	현재 위치 = 옅은 하늘색 띠 + 60° 기운 막대 + brand-strong 굵게. 띠는 sky 12%까지 —
 	그보다 진하면 띠 위의 brand-strong 글자가 4.5:1 아래로 내려간다 (18%에서 4.4)
+	발표 화면 (2026-12-04, 기말 발표): 관리자 표시가 있는 브라우저에서만 데스크톱 목록의 수급 계산기 아래에 하나 더.
+	발표 화면과 계산기를 같은 목록에서 오간다. 탭바에는 넣지 않는다 (발표는 넓은 화면, 탭바는 다섯 칸이 된다)
 -->
 <script lang="ts">
 	import type { Pathname } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import { localizeHref } from '$lib/paraglide/runtime';
+	import { ADMIN_MARKER_EVENT, hasAdminMarker } from '$lib/admin-marker';
+	import { PRESENT_PATH } from '$lib/present';
 	import { m } from '$lib/paraglide/messages.js';
 	import { sections as items } from '$lib/nav';
 	import NavIcon from '$lib/icons/NavIcon.svelte';
@@ -23,6 +29,18 @@
 
 	const href = (path: string) => resolve(localizeHref(path) as Pathname);
 	const isCurrent = (path: string) => page.route.id?.startsWith(path) ?? false;
+
+	// 발표 화면 항목: 관리자 표시만 읽는다 (AdminLink와 같다 — Supabase를 부르지 않는다).
+	// 관리자 페이지에서 로그인·로그아웃하고 돌아오면 다시 읽는다 (목록은 화면을 옮겨도 남아 있다)
+	let showPresent = $state(false);
+	const readAdminMarker = () => (showPresent = hasAdminMarker());
+	onMount(() => {
+		readAdminMarker();
+		// /admin에서 로그인·로그아웃하면 화면을 옮기지 않아도 바로 (admin-marker.ts)
+		window.addEventListener(ADMIN_MARKER_EVENT, readAdminMarker);
+		return () => window.removeEventListener(ADMIN_MARKER_EVENT, readAdminMarker);
+	});
+	afterNavigate(readAdminMarker);
 
 	// 모바일에서 입력칸을 누르면 키보드가 올라오므로 그동안 탭바를 숨긴다 (디자인 문서 5-4 미결 사항)
 	let typing = $state(false);
@@ -99,6 +117,32 @@
 						{/if}
 					</li>
 				{/each}
+				{#if showPresent}
+					<!-- 발표 화면 (관리자 전용). 사이트 기능과 구분되게 위에 간격과 "관리자" 표시 -->
+					<li class="mt-2">
+						<a
+							href={href(PRESENT_PATH)}
+							aria-current={isCurrent(PRESENT_PATH) ? 'page' : undefined}
+							class="group relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-navy focus-visible:outline-2 focus-visible:outline-brand-strong aria-[current=page]:bg-linear-to-r aria-[current=page]:from-sky/12 aria-[current=page]:to-transparent aria-[current=page]:font-bold aria-[current=page]:text-brand-strong"
+						>
+							{#if isCurrent(PRESENT_PATH)}
+								<span
+									aria-hidden="true"
+									class="absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 -skew-x-30 rounded-[1px_2px] bg-brand-strong [view-transition-name:vt-rail-mark]"
+								></span>
+							{/if}
+							<NavIcon
+								name="present"
+								class="shrink-0 text-brand group-aria-[current=page]:text-brand-strong"
+							/>
+							발표 화면
+							<span
+								class="ml-auto rounded border border-navy/60 px-1.5 text-[0.625rem] font-normal text-navy"
+								>관리자</span
+							>
+						</a>
+					</li>
+				{/if}
 			</ul>
 		</nav>
 		<!-- 맨 아래: 정보와 출처, (홈에서 관리자에게만) 관리자 페이지, 로그인·계정 (docs/007 결정 H), 백업 링크 (다른 기기로 입력 옮기기) -->

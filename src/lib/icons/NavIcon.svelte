@@ -1,10 +1,11 @@
 <!--
-	기능 아이콘 (디자인 문서 6장): 계산기 4종 + 부가기능·스토리 길잡이 (2026-11-16, docs/008 4장). 24px 격자, 선 굵기 2, 좌표는 정수 기준.
+	기능 아이콘 (디자인 문서 6장): 계산기 4종 + 부가기능·스토리 길잡이 (2026-11-16, docs/008 4장)
+	+ 발표 화면 (2026-12-04, 관리자 전용 — docs/006 6-6). 24px 격자, 선 굵기 2, 좌표는 정수 기준.
 	색은 부모의 CSS color가 정한다 (currentColor).
 	라벨과 항상 함께 쓰므로 기본은 aria-hidden. 아이콘만 단독으로 쓸 때만 label을 넘긴다.
 -->
 <script lang="ts" module>
-	export type NavIconName = 'planner' | 'pity' | 'level' | 'gem' | 'extra' | 'story';
+	export type NavIconName = 'planner' | 'pity' | 'level' | 'gem' | 'extra' | 'story' | 'present';
 </script>
 
 <script lang="ts">
@@ -57,5 +58,10 @@
 		<!-- 스토리 길잡이: 펼친 책 -->
 		<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" />
 		<path d="M12 6v14" />
+	{:else if name === 'present'}
+		<!-- 발표 화면: 받침대 위 화면 + 오르는 선 -->
+		<rect x="3" y="4" width="18" height="12" rx="2" />
+		<path d="M12 16v4M8 20h8" />
+		<path d="M7 12l3-3 3 2 4-4" />
 	{/if}
 </svg>
