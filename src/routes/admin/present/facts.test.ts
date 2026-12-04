@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { planFromData } from '$lib/calc/planner-adapter';
 import { getGameConfig, getIncomeSources, listRecruits } from '$lib/data';
 import { incomeDefaults, toIncomeInput } from '$lib/state/income-settings';
-import { DEMO_SHORT_MIN, DEMO_TARGETS, demoGems, presentFacts } from './facts';
+import { DEMO_SHORT_MIN, DEMO_TARGETS, countServerLogic, demoGems, presentFacts } from './facts';
 
 // 발표 화면의 숫자는 데이터에서 읽는다 — 값을 박지 않고 데이터와 맞는지만 본다
 const TODAY = '2026-12-07';
@@ -35,6 +35,24 @@ describe('presentFacts', () => {
 		expect(f.recruits.total).toBe(upcoming.length);
 		expect(f.recruits.estimated + f.recruits.announced).toBe(upcoming.length);
 		expect(f.eventGems).toBe(getIncomeSources().sources.find((s) => s.id === 'event')!.amount);
+	});
+});
+
+describe('countServerLogic', () => {
+	it('함수 이름과 변경 기록 트리거가 걸린 표를 겹치지 않게 센다', () => {
+		const sql = [
+			'create function public.a() returns void as $$ $$;\ncreate or replace function public.a() returns void as $$ $$;',
+			'CREATE FUNCTION public.b() returns int as $$ select 1 $$;',
+			'create trigger log after insert or update or delete on public.x for each row execute function public.log_change();',
+			'create trigger log after insert or update or delete on public.x for each row execute function public.log_change();\ncreate trigger touch before update on public.y for each row execute function public.t();'
+		];
+		expect(countServerLogic(sql)).toEqual({ sqlFunctions: 2, loggedTables: 1 });
+	});
+
+	it('레포의 마이그레이션에는 서버 로직이 있다', () => {
+		const { server } = presentFacts(TODAY);
+		expect(server.sqlFunctions).toBeGreaterThan(0);
+		expect(server.loggedTables).toBeGreaterThan(0);
 	});
 });
 
