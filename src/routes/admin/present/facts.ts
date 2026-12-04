@@ -56,6 +56,35 @@ export interface PresentFacts {
 	eventGems: number;
 	eventVerified: boolean;
 	story: { main: number; events: number };
+	/** DB 서버에 직접 쓴 서버 로직 (supabase/migrations에서 센다) */
+	server: { sqlFunctions: number; loggedTables: number };
+}
+
+// DB 서버의 서버 로직은 마이그레이션 SQL에 있다 — 빌드 때 글자로 읽어 센다 (발표 5장, 2026-12-04)
+const MIGRATIONS = import.meta.glob('/supabase/migrations/*.sql', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+}) as Record<string, string>;
+
+/** 마이그레이션에서 만든 SQL 함수 수와 변경 기록 트리거가 걸린 표 수 */
+export function countServerLogic(sqls: string[] = Object.values(MIGRATIONS)): {
+	sqlFunctions: number;
+	loggedTables: number;
+} {
+	const fns = new Set<string>();
+	const logged = new Set<string>();
+	for (const sql of sqls) {
+		for (const m of sql.matchAll(/create\s+(?:or\s+replace\s+)?function\s+public\.(\w+)/gi)) {
+			fns.add(m[1]);
+		}
+		for (const m of sql.matchAll(
+			/create\s+trigger\s+log\s+after\s+[\w\s]+?\s+on\s+public\.(\w+)/gi
+		)) {
+			logged.add(m[1]);
+		}
+	}
+	return { sqlFunctions: fns.size, loggedTables: logged.size };
 }
 
 export function presentFacts(today: string): PresentFacts {
@@ -104,7 +133,8 @@ export function presentFacts(today: string): PresentFacts {
 		sources: Object.keys(sourcesJson.sources).length,
 		eventGems: event?.amount ?? 0,
 		eventVerified: event?.verified ?? false,
-		story: { main: storyDoc.main.length, events: storyDoc.events.length }
+		story: { main: storyDoc.main.length, events: storyDoc.events.length },
+		server: countServerLogic()
 	};
 }
 
