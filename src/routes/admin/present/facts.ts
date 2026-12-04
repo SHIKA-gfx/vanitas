@@ -1,5 +1,5 @@
 /**
- * 발표 화면(/admin/present)에 쓰는 숫자와 시연 링크 (2026-11-30, 기말 발표 12-07).
+ * 발표 화면(/admin/present)에 쓰는 숫자와 플래너 시연 값 (2026-11-30, 기말 발표 12-07. 2026-12-04 시연 단추를 뺐다).
  *
  * 게임 값은 박지 않는다 — 계산기와 같은 데이터·같은 계산 함수에서 읽는다.
  * 관리자 페이지에서 데이터를 고치면 발표 화면의 숫자도 다음 배포에서 따라 바뀐다.
@@ -109,7 +109,7 @@ export function presentFacts(today: string): PresentFacts {
 }
 
 // ---------------------------------------------------------------------------
-// 시연 링크 — 결과 공유 링크와 같은 모양이라, 누르면 그 입력값으로 계산기가 열린다 (공유 보기)
+// 플래너 시연 — 발표자가 왼쪽 목록에서 플래너를 열어 직접 넣는 값 (2026-12-04: 시연 단추·공유 링크는 뺐다)
 
 /**
  * 플래너 시연의 보유 청휘석을 오늘 날짜로 정한다 (2026-11-30, 프로젝트 문서 claude/final-presentation-script.md).
@@ -118,7 +118,7 @@ export function presentFacts(today: string): PresentFacts {
  * 몰려 있으면 3순위가 조금(1,000개대) 모자라 "메우는 방법"으로 이어진다.
  * 날마다 수급이 200개 넘게 늘어 고정값이면 연습한 날과 발표 날의 결과가 달라지므로,
  * 몰린 3명이 보유 0에서 모자라는 양을 계산해 1,000개 단위로 정한다 → 3순위 부족분은 늘 1,000 ~ 1,999개.
- * 시연 링크에는 수급 조건을 싣지 않는다 — 받은 쪽은 기본 수급 조건(전체 임무)으로 계산한다
+ * 기본 수급 조건(전체 임무)으로 계산한다 — 발표 전에 수급 계산기를 "입력 초기화"로 기본값에 둔다
  */
 export const DEMO_SHORT_MIN = 1000;
 
@@ -163,66 +163,6 @@ export const DEMO_TARGETS = {
 		'2026-12-22-natsuzora-rerun~seia_swimsuit'
 	]
 } as const;
-
-export interface DemoLink {
-	id: string;
-	label: string;
-	/** 로케일 없는 경로 (화면이 localizeHref·resolve로 감싼다) */
-	path: '/planner' | '/pity' | '/income' | '/extra/story' | '/admin';
-	/** 공유 링크 쿼리 (짧은 이름은 각 화면의 공유 칸과 같다) */
-	query: string;
-	/** 열고 나서 할 일 한 줄 (발표자용) */
-	hint: string;
-}
-
-const q = (params: Record<string, string>) => new URLSearchParams(params).toString();
-
-export function demoLinks(gems: number): Record<string, DemoLink> {
-	return {
-		plannerSpread: {
-			id: 'plannerSpread',
-			label: '시연 ① 흩어진 3명',
-			path: '/planner',
-			query: q({ g: String(gems), tg: DEMO_TARGETS.spread.join(',') }),
-			hint: '결과판 → 기간별 계획 → 잔고 곡선'
-		},
-		plannerClustered: {
-			id: 'plannerClustered',
-			label: '시연 ② 몰린 3명',
-			path: '/planner',
-			query: q({ g: String(gems), tg: DEMO_TARGETS.clustered.join(',') }),
-			hint: '부족 → 메우는 방법 → ▲ 우선순위 → 반천장'
-		},
-		pity: {
-			id: 'pity',
-			label: '천장·확률 계산기',
-			path: '/pity',
-			query: q({ g: '10000' }),
-			hint: '모집 스택 0 → 100 → 150'
-		},
-		income: {
-			id: 'income',
-			label: '청휘석 수급 계산기',
-			path: '/income',
-			query: q({ buy: '6' }),
-			hint: 'AP 구매 6회 → 모집 연차 환산, 3회로 줄이기'
-		},
-		story: {
-			id: 'story',
-			label: '스토리 길잡이',
-			path: '/extra/story',
-			query: '',
-			hint: '진행도 고르기 → 접기 → 작중 시간순'
-		},
-		admin: {
-			id: 'admin',
-			label: '관리자 페이지',
-			path: '/admin',
-			query: '',
-			hint: '미래시 목록 → 기간 열기 → 변경 기록'
-		}
-	};
-}
 
 /** 시연 목표가 지금 미래시에 있는지 (발표 전 점검용 — 테스트와 화면이 같이 쓴다) */
 export function missingDemoTargets(): string[] {

@@ -17,12 +17,6 @@
 	import LoginForm from './LoginForm.svelte';
 	import { checkAdmin, signInMessage } from './admin-data';
 	import { getSupabase } from './supabase';
-	import type { Pathname } from '$app/types';
-	import { resolve } from '$app/paths';
-	import { localizeHref } from '$lib/paraglide/runtime';
-
-	// 링크 주소는 이 파일 안에서 resolve()로 만든다 (svelte/no-navigation-without-resolve)
-	const presentHref = resolve(localizeHref('/admin/present') as Pathname);
 
 	type View =
 		| { kind: 'loading' }
@@ -92,20 +86,8 @@
 <main class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 md:grid md:grid-cols-2 md:items-start">
 	<PageTitle title="관리자" class="md:col-span-2">
 		{#snippet actions()}
-			{#if view.kind === 'admin'}
-				<!-- 발표 화면 (2026-11-30, 기말 발표). 관리자에게만 길이 보인다 -->
-				<a
-					href={presentHref}
-					class="ml-auto shrink-0 text-sm font-bold text-brand-strong underline underline-offset-2"
-					>발표 화면</a
-				>
-			{/if}
 			{#if view.kind === 'admin' || view.kind === 'not-admin'}
-				<span
-					class="hidden truncate text-sm text-navy sm:inline {view.kind === 'admin'
-						? ''
-						: 'ml-auto'}">{view.email}</span
-				>
+				<span class="ml-auto hidden truncate text-sm text-navy sm:inline">{view.email}</span>
 				<AdminButton onclick={signOut}>로그아웃</AdminButton>
 			{/if}
 		{/snippet}

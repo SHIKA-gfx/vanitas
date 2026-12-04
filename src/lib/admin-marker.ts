@@ -10,6 +10,12 @@
  */
 export const ADMIN_MARKER_KEY = 'vanitas:admin';
 
+/**
+ * 표시를 바꾸면 이 창에 알리는 이벤트 (2026-12-04). 같은 탭의 localStorage 변경은 storage 이벤트가 오지 않아서,
+ * /admin에서 로그인하자마자 왼쪽 목록(화면을 옮겨도 남아 있다)의 "발표 화면"이 나타나게 한다
+ */
+export const ADMIN_MARKER_EVENT = 'vanitas:admin-marker';
+
 type Reader = Pick<Storage, 'getItem'>;
 type Writer = Pick<Storage, 'setItem' | 'removeItem'>;
 
@@ -36,5 +42,8 @@ export function setAdminMarker(on: boolean, storage: Writer | undefined = browse
 		else storage?.removeItem(ADMIN_MARKER_KEY);
 	} catch {
 		// 저장소를 쓸 수 없으면 버튼이 안 보일 뿐이다
+	}
+	if (typeof globalThis.dispatchEvent === 'function') {
+		globalThis.dispatchEvent(new Event(ADMIN_MARKER_EVENT));
 	}
 }
